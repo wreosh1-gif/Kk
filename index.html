@@ -3,107 +3,78 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>دورة تعلم الإنجليزية - 30 درساً</title>
+    <title>كورس تعلم اللغة الإنجليزية</title>
     <style>
-        :root {
-            --primary-yellow: #ffcc00; /* اللون الأصفر الذي تفضله */
-            --dark-grey: #333;
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f4f4;
+            text-align: center;
+            padding: 50px 20px;
         }
-        body { font-family: Arial, sans-serif; background-color: #f4f4f4; text-align: center; padding: 20px; }
-        .container { background: white; max-width: 800px; margin: auto; padding: 20px; border-radius: 15px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
-        h1 { color: var(--dark-grey); border-bottom: 4px solid var(--primary-yellow); display: inline-block; padding-bottom: 10px; }
-        select { width: 100%; padding: 15px; font-size: 18px; border-radius: 10px; border: 2px solid var(--primary-yellow); margin-bottom: 20px; cursor: pointer; }
-        #ad-box { background: #eee; padding: 20px; margin: 20px 0; border: 2px dashed #999; display: none; }
-        #content-area { display: none; margin-top: 20px; text-align: right; }
-        .conversation-box { background: #fffde7; padding: 15px; border-right: 5px solid var(--primary-yellow); margin-bottom: 20px; }
-        .btn { display: inline-block; padding: 10px 20px; background: var(--primary-yellow); color: black; text-decoration: none; border-radius: 5px; font-weight: bold; margin: 5px; }
-        .timer { font-size: 20px; color: red; font-weight: bold; }
+        .container {
+            background: white;
+            max-width: 500px;
+            margin: auto;
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            border-top: 10px solid #ffcc00; /* اللون الأصفر */
+        }
+        h1 { color: #333; }
+        .timer-box {
+            font-size: 50px;
+            font-weight: bold;
+            color: #ffcc00;
+            margin: 20px 0;
+        }
+        .btn-telegram {
+            display: none; /* مخفي في البداية */
+            padding: 15px 30px;
+            background-color: #0088cc;
+            color: white;
+            text-decoration: none;
+            border-radius: 50px;
+            font-size: 20px;
+            font-weight: bold;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+        }
+        .instruction {
+            color: #666;
+            margin-bottom: 20px;
+        }
     </style>
 </head>
 <body>
 
 <div class="container">
     <h1>دورة الإنجليزية الشاملة</h1>
-    <p>اختر الدرس لبدء التعلم:</p>
+    <p class="instruction">يرجى الانتظار قليلاً لفتح رابط الدورة على التليجرام...</p>
+    
+    <div class="timer-box" id="timer">30</div>
 
-    <select id="lessonSelect" onchange="startLesson()">
-        <option value="">-- اختر درساً --</option>
-        <script>
-            for(let i=1; i<=30; i++) {
-                document.write(`<option value="${i}">الدرس ${i}</option>`);
-            }
-        </script>
-    </select>
-
-    <!-- مساحة إعلانات Adsterra -->
-    <div id="ad-box">
-        <p>جاري تجهيز محتوى الدرس...</p>
-        <div class="timer" id="timer">10</div>
-        <p>إعلان هادف لدعم الدورة</p>
-        <!-- ضع كود إعلان Adsterra هنا -->
-    </div>
-
-    <div id="content-area">
-        <h2 id="lessonTitle"></h2>
-        <div id="conversation" class="conversation-box"></div>
-        
-        <div id="media-controls">
-            <h3>استمع للدرس:</h3>
-            <audio id="audioPlayer" controls style="width: 100%;">
-                Your browser does not support the audio element.
-            </audio>
-            <br><br>
-            <a id="downloadPDF" class="btn" target="_blank">تحميل كتاب الدرس (PDF)</a>
-        </div>
-    </div>
+    <!-- استبدل الرابط أدناه برابط قناتك -->
+    <a href="https://t.me/YOUR_CHANNEL_LINK" id="telegramBtn" class="btn-telegram">
+        الانتقال إلى قناة التليجرام
+    </a>
 </div>
 
 <script>
-    const lessonsData = {
-        1: { title: "التعارف - Greetings", content: "Adam: Hello, I am Adam.<br>Mona: Hi Adam, I am Mona.", audio: "Lesson 1", pdf: "Lesson 1" },
-        11: { title: "السفر والمطار - Travel & Airport", content: "Agent: May I see your passport?<br>Traveler: Yes, here it is.", audio: "Lesson 11", pdf: "Lesson 11.pdf" },
-        12: { title: "الروتين اليومي - Daily Routine", content: "Layla: What time do you wake up?<br>Adam: I wake up at 6:00 AM.", audio: "Lesson 12", pdf: "Lesson 12.pdf" },
-        13: { title: "عند الطبيب - At the Doctor", content: "Doctor: What is the problem?<br>Patient: I have a headache.", audio: "Lesson 13", pdf: "Lesson 13.pdf" }
-        // سيتم إضافة البقية (2-10) هنا بنفس النمط
-    };
+    let timeLeft = 30; // مدة الانتظار 30 ثانية
+    const timerElement = document.getElementById('timer');
+    const telegramBtn = document.getElementById('telegramBtn');
+    const instruction = document.querySelector('.instruction');
 
-    function startLesson() {
-        const lessonId = document.getElementById('lessonSelect').value;
-        if (!lessonId) return;
+    const countdown = setInterval(() => {
+        timeLeft--;
+        timerElement.innerText = timeLeft;
 
-        // إظهار الإعلان والعداد
-        document.getElementById('ad-box').style.display = 'block';
-        document.getElementById('content-area').style.display = 'none';
-        
-        let count = 10;
-        const timerElement = document.getElementById('timer');
-        timerElement.innerText = count;
-
-        const countdown = setInterval(() => {
-            count--;
-            timerElement.innerText = count;
-            if (count <= 0) {
-                clearInterval(countdown);
-                showContent(lessonId);
-            }
-        }, 1000);
-    }
-
-    function showContent(id) {
-        const lesson = lessonsData[id];
-        document.getElementById('ad-box').style.display = 'none';
-        document.getElementById('content-area').style.display = 'block';
-
-        if (lesson) {
-            document.getElementById('lessonTitle').innerText = lesson.title;
-            document.getElementById('conversation').innerHTML = lesson.content;
-            document.getElementById('audioPlayer').src = lesson.audio; // سيعمل مباشرة إذا كان الملف بنفس الاسم
-            document.getElementById('downloadPDF').href = lesson.pdf;
-        } else {
-            document.getElementById('lessonTitle').innerText = "الدرس قادم قريباً";
-            document.getElementById('conversation').innerHTML = "نحن نعمل على تجهيز هذا الدرس حالياً.";
+        if (timeLeft <= 0) {
+            clearInterval(countdown);
+            timerElement.style.display = 'none'; // إخفاء العداد
+            instruction.innerText = "الرابط جاهز الآن، اضغط أدناه:";
+            telegramBtn.style.display = 'inline-block'; // إظهار زر التليجرام
         }
-    }
+    }, 1000);
 </script>
 
 </body>
